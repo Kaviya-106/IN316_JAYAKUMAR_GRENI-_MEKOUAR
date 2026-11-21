@@ -1,17 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
-
-
-void dossier_base (){
-    
-}
-
-
-
-int main (){
-    return 0;
-}
-
+#include <sys/stat.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <string.h>
 
 struct pixel {
     int R,G,B;
@@ -25,9 +17,9 @@ struct image {
 };
 
 
-void allouer (struct image *img){
+void allouer (struct image *img){                                       //donne place pour chaque pixel(voir plus expl)
     int i;
-    img->p = malloc(sizeof(struct pixel*)*img->H);
+    img->p = malloc(sizeof(struct pixel*)*img->H);                  
     for (i=0;i<img->H; i++){
         img->p[i] = malloc (sizeof(struct pixel)*img->L);
     }
@@ -57,4 +49,26 @@ struct image lire_fichier (char *nom){
     lire_pixel(&img, F);
     fclose(F);
     return img;
+}
+
+void dossier (){
+    int i=1024;
+    int j=768;
+    char chemin[100];                          //tableau de char pour stocker chemin de la boucle
+    if (access("BASE_PPM", F_OK) != 0) {
+        mkdir("BASE_PPM", 0775);               //tester si ca a bien marcher avk perror
+    }
+    while (i >= 4){
+        snprintf(chemin, sizeof(chemin), "BASE_PPM/%dx%d", i, j);      //ecrit direct ds chemin
+        if (access(chemin , F_OK) != 0){
+            mkdir(chemin, 0775);
+        }
+        i=i/2;
+        j=j/2;
+    }
+}
+
+int main (){
+    dossier()
+    return 0;
 }
