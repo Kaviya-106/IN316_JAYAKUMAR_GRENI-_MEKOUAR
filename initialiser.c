@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/stat.h>
+#include <sys/stat.h>     //pour parcourir dossier
 #include <unistd.h>
 #include <sys/types.h>
 #include <string.h>
+#include <dirent.h>
+
 
 struct pixel {
     int R,G,B;
@@ -16,7 +18,7 @@ struct image {
     struct pixel **p; 
 };
 
-
+// Attribue de la memoire pour chaque pixel de l'image
 void allouer (struct image *img){                                       //donne place pour chaque pixel(voir plus expl)
     int i;
     img->p = malloc(sizeof(struct pixel*)*img->H);                  
@@ -25,6 +27,7 @@ void allouer (struct image *img){                                       //donne 
     }
 }
 
+//Lit un pixel 
 void lire_pixel (struct image *img, FILE *F){
     int i,j;
     for (i=0; i < img->H; i++){
@@ -34,6 +37,7 @@ void lire_pixel (struct image *img, FILE *F){
     }
 }
 
+//Lit un fichier ppm 
 struct image lire_fichier (char *nom){
     int max;
     struct image img;
@@ -51,7 +55,8 @@ struct image lire_fichier (char *nom){
     return img;
 }
 
-void dossier (){
+//Creer tout les dossiers a partir de 1024x768 jusqu'a 4x3 
+void creer_dossiers (){
     int i=1024;
     int j=768;
     char chemin[100];                          //tableau de char pour stocker chemin de la boucle
@@ -68,7 +73,38 @@ void dossier (){
     }
 }
 
+void convert_image (char *nom_fichier){
+    char nom[256];
+    char chemin_entree[256];
+    char chemin_sortie[256];       //cree chine cara vide
+    char commande[1028];
+    snprintf(nom, sizeof(nom), "%s", nom_fichier);          //coupe le .jpeg pour mettre ppm directe apres pour sortie
+    char *point = strrchr(nom, '.');                   
+    if (point != NULL) *point = '\0';                                
+    snprintf(chemin_entree, sizeof(chemin_entree),"%s/%s", "IN316_LES_NOMS/IMAGES/petites", nom_fichier);     //creeation des chemins
+    snprintf(chemin_sortie, sizeof(chemin_sortie), "%s/%s.ppm", "BASE_PPM", nom);
+    snprintf(commande, sizeof(commande), "magick \"%s\" -compress none \"%s\"",chemin_entree, chemin_sortie);
+    system(commande);          //donne au systeme commme si ds terminal 
+}
+
+
+void ranger_dossier(){
+    int compteur =0;
+    struct dirent* entree;
+    DIR *D = opendir("IN316_LES_NOMS/IMAGES/petites");     
+    entree = readdir(D);             //lit le preimier fichier du dossier
+    while (entree != NULL){
+        char *ext = strrchr(entree->d_name, '.');        //convertit que les fichiers jpeg (ignore ., .. et pas une image)
+        if (ext != NULL && strcmp(ext, ".jpeg") == 0 ) convert_image(entree->d_name);       
+        entree = readdir(D);            // passe au fichier suivant pr boucle
+    }
+    closedir(D);
+}
+
+
+
 int main (){
-    dossier()
+    creer_dossiers();
+    ranger_dossier();
     return 0;
 }
