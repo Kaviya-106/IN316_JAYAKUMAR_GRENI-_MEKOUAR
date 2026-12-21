@@ -21,7 +21,7 @@ struct image {
 // Attribue de la memoire pour chaque pixel de l'image
 void allouer (struct image *img){                                       //donne place pour chaque pixel(voir plus expl)
     int i;
-    img->p = malloc(sizeof(struct pixel*)*img->H);                  
+    img->p = malloc(sizeof(struct pixel*)*img->H);                     //teste malloc a faire    
     for (i=0;i<img->H; i++){
         img->p[i] = malloc (sizeof(struct pixel)*img->L);
     }
@@ -43,7 +43,7 @@ struct image lire_fichier (char *nom){
     struct image img;
     FILE *F;
     F= fopen(nom,"r");                             //voir si marche 
-    if (F == NULL){exit(3);}
+    if (F == NULL){exit(3);}              
     char c[3];
     fscanf(F,"%2s",c);
     if (strcmp(c,"P3")!=0) {exit (2);}         
@@ -89,7 +89,6 @@ void convert_image (char *nom_fichier){
 
 
 void ranger_dossier(){
-    int compteur =0;
     struct dirent* entree;
     DIR *D = opendir("IN316_LES_NOMS/IMAGES/petites");     
     entree = readdir(D);             //lit le preimier fichier du dossier
@@ -102,9 +101,52 @@ void ranger_dossier(){
 }
 
 
+void libere_image (struct image *img){
+    free(img);
+}
+
+struct image * format_4tier (struct image *img){
+    return img;
+}
+
+struct image* Redimension (struct image* img, int H, int L){
+    return img;
+}
+
+void ecrir_ppm (struct image* img){
+
+}
+
+void traitement_image (struct image *img) {
+    lire_fichier(fichier);
+    fichier1 = format_4tier(fchier);
+    free(fichier)
+    ecrir_ppm(fichier1);
+    fichier2 = Redimension(fichier);
+    free(fichier1);
+    ecrir_ppm(fichier2);
+}
+
+void traitement_dossier () {
+    struct dirent* nom;
+    char chemin [256];
+    struct image image_lu;
+    DIR *D = opendir("BASE_PPM");
+    nom = readdir(D);
+    while (nom != NULL){
+        char *ext = strrchr(nom->d_name, '.');        //convertit que les fichiers jpeg (ignore ., .. et pas une image)
+        if (ext != NULL && strcmp(ext, ".pppm") == 0 ) {
+            snprintf(chemin, sizeof(chemin), "%s/%s", "BASE_PPM", nom->d_name);
+            image_lu = lire_fichier(chemin);
+            traitement_image(&image_lu);
+        } 
+        nom=readdir(D);
+    }
+    closedir(D);
+}
+
+
 
 int main (){
-    creer_dossiers();
-    ranger_dossier();
     return 0;
 }
