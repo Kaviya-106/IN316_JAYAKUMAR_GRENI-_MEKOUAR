@@ -105,7 +105,28 @@ void libere_image (struct image *img){
     free(img);
 }
 
+int calcul_pix_43 (struct image *ancienne, struct image* nouvelle, int decal_col, int decal_li){
+
+    
+}
+
 struct image * format_4tier (struct image *img){
+    int diff = 0;
+    int reste = 0;                           //remplir nouv img avec bon nom mais faire allouer
+    struct image img_43;
+    if (img->H*4 != img->L*3){
+        if (img->H*4 > img->L*3){
+                img_43.H = img->L *3/4;            //ajoute l'autre dimension pour nouv
+                diff = img->H - img_43.H;
+                debut = diff /2;
+                calcul_pix_43(img,img_43, 0,debut,);}
+        else {
+            img_43.L = img->H *4/3;              //ranger ds nouv image ?
+            diff = img->L - img_43.L;
+            debut = diff / 2;
+            calcul_pix_43(img,img_43, debut, 0);  
+        }
+    }
     return img;
 }
 
@@ -118,9 +139,8 @@ void ecrir_ppm (struct image* img){
 }
 
 void traitement_image (struct image *img) {
-    lire_fichier(fichier);
-    fichier1 = format_4tier(fchier);
-    free(fichier)
+    fichier1 = format_4tier(img);
+    free(img);
     ecrir_ppm(fichier1);
     fichier2 = Redimension(fichier);
     free(fichier1);
