@@ -102,7 +102,11 @@ void ranger_dossier(){
 
 
 void libere_image (struct image *img){
-    free(img);
+    int i=0;
+    for (i=0;i<img->H; i++){
+       free(img->p[i]);
+    }
+    free(img->p);                              //mettre img->p a NULL pour verifier
 }
 
 int calcul_pix_43 (struct image *ancienne, struct image* nouvelle, int decal_col, int decal_li){
