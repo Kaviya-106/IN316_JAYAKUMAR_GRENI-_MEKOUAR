@@ -140,18 +140,31 @@ struct image format_4tier (struct image *img){
     return img_43;
 }
 
+void ecrir_ppm (struct image* img, char *chemin){
+    int i, j;
+    FILE *fichier;
+    fichier = fopen(chemin, "w");
+    if (fichier == NULL) exit(1);
+    fprintf(fichier,"P3\n%d %d\n255\n", img->L, img->H);
+    for (i=0; i<img->H; i++){
+        for (j=0; j<img->L; j++){
+            fprintf(fichier, "%d %d %d ", img->p[i][j].R,img->p[i][j].G,img->p[i][j].B );
+        }
+    }
+    fclose(fichier);
+}
+
+
 /*struct image* Redimension (struct image* img, int H, int L){
     return img;
 }
 
-void ecrir_ppm (struct image* img){
 
-}
 
-void traitement_image (struct image *img) {
+void traitement_image (struct image *img, char *chemin) {
     fichier1 = format_4tier(img);
     free(img);
-    ecrir_ppm(fichier1);
+    ecrir_ppm(fichier1, chemin);
     fichier2 = Redimension(fichier);
     free(fichier1);
     ecrir_ppm(fichier2);
@@ -168,13 +181,12 @@ void traitement_dossier () {
         if (ext != NULL && strcmp(ext, ".pppm") == 0 ) {
             snprintf(chemin, sizeof(chemin), "%s/%s", "BASE_PPM", nom->d_name);
             image_lu = lire_fichier(chemin);
-            traitement_image(&image_lu);
+            traitement_image(&image_lu, chemin);
         } 
         nom=readdir(D);
     }
     closedir(D);
 }*/
-
 
 
 int main (){
