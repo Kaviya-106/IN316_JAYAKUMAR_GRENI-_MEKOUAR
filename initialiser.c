@@ -154,7 +154,34 @@ void ecrir_ppm (struct image* img, char *chemin){
     fclose(fichier);
 }
 
-
+struct image dim_1024x768 (struct image *img) {
+    int i,j,x,y,sommeR,sommeG,sommeB,debut_zone2c,debut_zone2l,debut_zonec,debut_zonel;
+    struct image nouvelle = *img;
+    nouvelle.L=1024;
+    nouvelle.H=768;
+    allouer(&nouvelle);
+    for (i=0; i<nouvelle.H; i++){
+        for (j=0; j<nouvelle.L;j++){
+            sommeB=sommeG=sommeR=0;
+            debut_zonel= i* img->H /nouvelle.H;
+            debut_zonec= j* img->L /nouvelle.L;
+            debut_zone2l=(i+1)*img->H /nouvelle.H;
+            debut_zone2c=(j+1)*img->L /nouvelle.L;
+            for (x=debut_zonel; x<debut_zone2l; x++){
+                for (y=debut_zonec; y< debut_zone2c;y++){
+                    sommeR+=img->p[x][y].R;
+                    sommeG+=img->p[x][y].G;
+                    sommeB+=img->p[x][y].B;
+                }
+            }
+            taille= (debut_zone2l -debut_zonel) * (debut_zone2c -debut_zonec);
+            nouvelle.p[i][j].R=sommeR/taille;
+            nouvelle.p[i][j].G=sommeG/taille;
+            nouvelle.p[i][j].B=sommeB/taille;
+        }
+    }
+    return nouvelle;
+}
 /*struct image* Redimension (struct image* img, int H, int L){
     return img;
 }
@@ -187,7 +214,7 @@ void traitement_dossier () {
     }
     closedir(D);
 }*/
-
+ 
 
 int main (){
     return 0;
