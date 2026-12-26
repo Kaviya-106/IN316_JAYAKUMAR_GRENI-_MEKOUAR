@@ -109,32 +109,38 @@ void libere_image (struct image *img){
     free(img->p);                              //mettre img->p a NULL pour verifier
 }
 
-int calcul_pix_43 (struct image *ancienne, struct image* nouvelle, int decal_col, int decal_li){
-
-    
+void calcul_pix_43 (struct image *ancienne, struct image* nouvelle, int decal_col, int decal_li){
+    int i, j;
+    allouer(nouvelle);
+    for (i=0; i<nouvelle->H; i++ ){
+        for (j=0; j<nouvelle->L ; j++){
+            nouvelle->p[i][j]=ancienne->p[i+decal_li][j+decal_col];
+        }
+    } 
 }
 
-struct image * format_4tier (struct image *img){
+struct image format_4tier (struct image *img){
     int diff = 0;
-    int reste = 0;                           //remplir nouv img avec bon nom mais faire allouer
-    struct image img_43;
+    int debut =0;                          
+    struct image img_43 = *img;
     if (img->H*4 != img->L*3){
         if (img->H*4 > img->L*3){
                 img_43.H = img->L *3/4;            //ajoute l'autre dimension pour nouv
                 diff = img->H - img_43.H;
                 debut = diff /2;
-                calcul_pix_43(img,img_43, 0,debut,);}
+                calcul_pix_43(img, &img_43, 0,debut);}
         else {
-            img_43.L = img->H *4/3;              //ranger ds nouv image ?
+            img_43.L = img->H *4/3;              
             diff = img->L - img_43.L;
             debut = diff / 2;
-            calcul_pix_43(img,img_43, debut, 0);  
+            calcul_pix_43(img,&img_43, debut, 0);  
         }
     }
-    return img;
+    else calcul_pix_43(img, &img_43, 0,0);
+    return img_43;
 }
 
-struct image* Redimension (struct image* img, int H, int L){
+/*struct image* Redimension (struct image* img, int H, int L){
     return img;
 }
 
@@ -167,7 +173,7 @@ void traitement_dossier () {
         nom=readdir(D);
     }
     closedir(D);
-}
+}*/
 
 
 
