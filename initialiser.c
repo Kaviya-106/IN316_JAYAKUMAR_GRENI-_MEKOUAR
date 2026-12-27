@@ -14,7 +14,7 @@ struct pixel {
 struct image {
     int L;
     int H;
-    char *Nom_fichier;
+    char *nom_fichier;
     struct pixel **p; 
 };
 
@@ -154,67 +154,105 @@ void ecrir_ppm (struct image* img, char *chemin){
     fclose(fichier);
 }
 
-struct image dim_1024x768 (struct image *img) {
-    int i,j,x,y,sommeR,sommeG,sommeB,debut_zone2c,debut_zone2l,debut_zonec,debut_zonel;
+struct pixel moyenne_zone (struct image *img, int debut_l, int debut_c, int debut2_l, int debut2_c){
+    int sommeB,sommeG,sommeR,taille,x,y;
+    struct pixel pxl;
+    sommeB=0; sommeG=0; sommeR=0;
+    for (x=debut_l; x<debut2_l; x++){
+        for (y=debut_c; y< debut2_c;y++){
+            sommeR+=img->p[x][y].R;
+            sommeG+=img->p[x][y].G;
+            sommeB+=img->p[x][y].B;
+        }
+    }
+    taille= (debut2_l -debut_l) * (debut2_c -debut_c);
+    pxl.R=sommeR/taille;
+    pxl.G=sommeG/taille;
+    pxl.B=sommeB/taille;
+    return pxl;
+}
+
+
+struct image Redimension (struct image *img, int H, int L) {
+    int i,j,debut_zone2c,debut_zone2l,debut_zonec,debut_zonel;
     struct image nouvelle = *img;
-    nouvelle.L=1024;
-    nouvelle.H=768;
+    nouvelle.L=L; nouvelle.H=H;
     allouer(&nouvelle);
     for (i=0; i<nouvelle.H; i++){
         for (j=0; j<nouvelle.L;j++){
-            sommeB=sommeG=sommeR=0;
             debut_zonel= i* img->H /nouvelle.H;
             debut_zonec= j* img->L /nouvelle.L;
             debut_zone2l=(i+1)*img->H /nouvelle.H;
             debut_zone2c=(j+1)*img->L /nouvelle.L;
-            for (x=debut_zonel; x<debut_zone2l; x++){
-                for (y=debut_zonec; y< debut_zone2c;y++){
-                    sommeR+=img->p[x][y].R;
-                    sommeG+=img->p[x][y].G;
-                    sommeB+=img->p[x][y].B;
-                }
-            }
-            taille= (debut_zone2l -debut_zonel) * (debut_zone2c -debut_zonec);
-            nouvelle.p[i][j].R=sommeR/taille;
-            nouvelle.p[i][j].G=sommeG/taille;
-            nouvelle.p[i][j].B=sommeB/taille;
+            nouvelle.p[i][j] = moyenne_zone(img, debut_zonel, debut_zonec, debut_zone2l, debut_zone2c);
         }
     }
     return nouvelle;
 }
-/*struct image* Redimension (struct image* img, int H, int L){
-    return img;
-}
 
 
-
-void traitement_image (struct image *img, char *chemin) {
+void traitement_image (struct image *img, char*nom) {
+    struct image fichier1, fichier2, fichier3;
+    char chemin1[256];
     fichier1 = format_4tier(img);
-    free(img);
-    ecrir_ppm(fichier1, chemin);
-    fichier2 = Redimension(fichier);
-    free(fichier1);
-    ecrir_ppm(fichier2);
+    libere_image(img);
+    fichier2 = Redimension(&fichier1, 1024, 768);
+    snprintf(chemin1, sizeof(chemin1),"%s/%dx%d/%s.ppm", "BASE_PPM",fichier2.L, fichier2.H,nom);
+    ecrir_ppm(&fichier2,chemin1);
+    libere_image(&fichier1);
+    while (fichier2.L != 4){
+        char chemin1[256];
+        fichier3 = Redimension(&fichier2, fichier2.L/2, fichier2.H/2);
+        snprintf(chemin1, sizeof(chemin1),"%s/%dx%d/%s.ppm", "BASE_PPM",fichier3.L, fichier3.H, nom);
+        ecrir_ppm(&fichier3,chemin1);
+        libere_image(&fichier2);
+        fichier2=fichier3;
+    }
+}    
+
+void trouver_nom (char *nom_full, char *nom, int taille_nom){
+    snprintf(nom, taille_nom, "%s", nom_full);
+    char *point = strrchr(nom, '.');
+    if (*point != NULL) *point='\0';
 }
+
+
 
 void traitement_dossier () {
-    struct dirent* nom;
-    char chemin [256];
+    struct dirent* entree;
+    char chemin [256], nom [150];
     struct image image_lu;
     DIR *D = opendir("BASE_PPM");
-    nom = readdir(D);
-    while (nom != NULL){
-        char *ext = strrchr(nom->d_name, '.');        //convertit que les fichiers jpeg (ignore ., .. et pas une image)
-        if (ext != NULL && strcmp(ext, ".pppm") == 0 ) {
-            snprintf(chemin, sizeof(chemin), "%s/%s", "BASE_PPM", nom->d_name);
+    if (D==NULL)exit(1);
+    entree = readdir(D);
+    while (entree != NULL){
+        char *ext = strrchr(entree->d_name, '.');        //convertit que les fichiers jpeg (ignore ., .. et pas une image)
+        if (ext != NULL && strcmp(ext, ".ppm") == 0 ) {
+            snprintf(chemin, sizeof(chemin), "%s/%s", "BASE_PPM", entree->d_name);
             image_lu = lire_fichier(chemin);
-            traitement_image(&image_lu, chemin);
+            trouver_nom(entree->d_name, nom, sizeof(nom));
+            traitement_image(&image_lu,nom);
         } 
-        nom=readdir(D);
+        entree=readdir(D);
     }
     closedir(D);
-}*/
+}
  
+/*struct image creer_image_test (int L, int H){
+    struct image img;
+    int i, j;
+    img.L = L;
+    img.H = H;
+    img.Nom_fichier = NULL;                               pour tester avec petit fomat
+    allouer(&img);                       
+    for (i = 0; i < H; i++){
+        for (j = 0; j < L; j++){
+            img.p[i][j].R = i*10 + j;   
+            img.p[i][j].B = 0;
+        }
+    }
+    return img;
+}*/
 
 int main (){
     return 0;
