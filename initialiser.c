@@ -176,7 +176,6 @@ struct pixel moyenne_zone (struct image *img, int debut_l, int debut_c, int debu
 struct image Redimension (struct image *img, int L, int H) {
     int i,j,debut_zone2c,debut_zone2l,debut_zonec,debut_zonel;
     struct image nouvelle = *img;
-    fprintf(stderr, "ancienne : %d x %d, nouvelle : %d x %d\n", img->L, img->H, nouvelle.L, nouvelle.H);
     nouvelle.L=L; nouvelle.H=H;
     allouer(&nouvelle);
     for (i=0; i<nouvelle.H; i++){
