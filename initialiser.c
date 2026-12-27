@@ -75,8 +75,8 @@ void creer_dossiers (){
 
 void convert_image (char *nom_fichier){
     char nom[256];
-    char chemin_entree[256];
-    char chemin_sortie[256];       //cree chine cara vide
+    char chemin_entree[265];
+    char chemin_sortie[278];       //cree chine cara vide
     char commande[1028];
     snprintf(nom, sizeof(nom), "%s", nom_fichier);          //coupe le .jpeg pour mettre ppm directe apres pour sortie
     char *point = strrchr(nom, '.');                   
@@ -173,9 +173,10 @@ struct pixel moyenne_zone (struct image *img, int debut_l, int debut_c, int debu
 }
 
 
-struct image Redimension (struct image *img, int H, int L) {
+struct image Redimension (struct image *img, int L, int H) {
     int i,j,debut_zone2c,debut_zone2l,debut_zonec,debut_zonel;
     struct image nouvelle = *img;
+    fprintf(stderr, "ancienne : %d x %d, nouvelle : %d x %d\n", img->L, img->H, nouvelle.L, nouvelle.H);
     nouvelle.L=L; nouvelle.H=H;
     allouer(&nouvelle);
     for (i=0; i<nouvelle.H; i++){
@@ -192,35 +193,39 @@ struct image Redimension (struct image *img, int H, int L) {
 
 
 void traitement_image (struct image *img, char*nom) {
+    //fprintf(stderr, "traitement de %s\n", nom);
     struct image fichier1, fichier2, fichier3;
     char chemin1[256];
     fichier1 = format_4tier(img);
+    //fprintf(stderr, "recadree : %d x %d\n", fichier1.L, fichier1.H);
     libere_image(img);
     fichier2 = Redimension(&fichier1, 1024, 768);
+    //fprintf(stderr, "1024x768 fait\n");
     snprintf(chemin1, sizeof(chemin1),"%s/%dx%d/%s.ppm", "BASE_PPM",fichier2.L, fichier2.H,nom);
     ecrir_ppm(&fichier2,chemin1);
     libere_image(&fichier1);
     while (fichier2.L != 4){
-        char chemin1[256];
+        //fprintf(stderr, "etape %d x %d\n", fichier3.L, fichier3.H); 
         fichier3 = Redimension(&fichier2, fichier2.L/2, fichier2.H/2);
         snprintf(chemin1, sizeof(chemin1),"%s/%dx%d/%s.ppm", "BASE_PPM",fichier3.L, fichier3.H, nom);
         ecrir_ppm(&fichier3,chemin1);
         libere_image(&fichier2);
         fichier2=fichier3;
     }
+    libere_image(&fichier2);
 }    
 
 void trouver_nom (char *nom_full, char *nom, int taille_nom){
     snprintf(nom, taille_nom, "%s", nom_full);
     char *point = strrchr(nom, '.');
-    if (*point != NULL) *point='\0';
+    if (point != NULL) *point='\0';
 }
 
 
 
 void traitement_dossier () {
     struct dirent* entree;
-    char chemin [256], nom [150];
+    char chemin [265], nom [150];
     struct image image_lu;
     DIR *D = opendir("BASE_PPM");
     if (D==NULL)exit(1);
@@ -255,5 +260,9 @@ void traitement_dossier () {
 }*/
 
 int main (){
+    creer_dossiers();
+    ranger_dossier();
+    traitement_dossier();
+    //fprintf(stderr, "fini\n");
     return 0;
 }
